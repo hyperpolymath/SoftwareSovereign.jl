@@ -9,7 +9,8 @@ organisations, architecture constraints, open-source requirements, and telemetry
 controls. Includes license classification, redundancy checking, and a TUI dashboard.
 
 # Key Features
-- Policy-based system audit across DNF, Flatpak, and ASDF package managers
+- Policy types for a system audit across DNF, Flatpak, and ASDF package managers
+  (the audit itself is not implemented yet: `audit_system` raises an error)
 - License category database with sovereignty-aware groupings
 - Application redundancy detection and reporting
 - Interactive terminal dashboard via `launch_dashboard`
@@ -18,7 +19,7 @@ controls. Includes license classification, redundancy checking, and a TUI dashbo
 ```julia
 using SoftwareSovereign
 policy = SoftwarePolicy("strict", ["MIT", "MPL-2.0"], [], [], true, true)
-violations = audit_system(policy)
+launch_dashboard(policy)
 ```
 """
 module SoftwareSovereign
@@ -115,21 +116,33 @@ not implemented yet, so this returns a copy of the built-in demo catalogue
 scan_catalog() = copy(DEMO_CATALOG)
 
 """
-    audit_system(policy::SoftwarePolicy) -> Vector{PolicyViolation}
+    AuditNotImplementedError()
 
-Checks the installed applications against `policy` and returns one
-`PolicyViolation` per non-compliant application.
-
-**Stub:** the audit logic is not implemented yet, so this currently always
-returns an empty vector; the interface and the violation type are final.
+Raised by [`audit_system`](@ref), because no audit logic exists yet. An empty list
+of violations would look like a clean result, so none is returned.
 """
-function audit_system(p::SoftwarePolicy)
-    violations = PolicyViolation[]
+struct AuditNotImplementedError <: Exception end
+
+function Base.showerror(io::IO, ::AuditNotImplementedError)
+    print(io, "AuditNotImplementedError: audit_system is not implemented yet, so nothing ",
+        "was checked against the policy (see ROADMAP v0.2.0)")
+end
+
+"""
+    audit_system(policy::SoftwarePolicy)
+
+Checks the installed applications against `policy`.
+
+**Not implemented yet:** always raises [`AuditNotImplementedError`](@ref). Once it is
+implemented it will return a `Vector{PolicyViolation}`, one per non-compliant
+application.
+"""
+function audit_system(::SoftwarePolicy)
     # TODO(v0.2.0): scan DNF/Flatpak/ASDF, then compare each AppMetadata against
     # the policy — licence allow-list, disallowed organisations, excluded
     # architectures, open-source requirement, telemetry — pushing one
     # PolicyViolation per hit.
-    return violations
+    throw(AuditNotImplementedError())
 end
 
 """
@@ -146,7 +159,7 @@ function enforce_policy(p::SoftwarePolicy)
 end
 
 export SoftwarePolicy, PolicyViolation, AppMetadata
-export audit_system, enforce_policy, scan_catalog
+export audit_system, enforce_policy, scan_catalog, AuditNotImplementedError
 
 # ---------------------------------------------------------------------------
 # Submodules

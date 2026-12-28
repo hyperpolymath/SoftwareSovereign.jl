@@ -24,10 +24,10 @@ ____
 
 *Interface complete; audit logic stubbed.* The `SoftwarePolicy` struct accepts
 `name`, `allowed_licenses`, `disallowed_orgs`, `excluded_archs`, `require_open_source`,
-and `block_telemetry` fields. `audit_system(policy::SoftwarePolicy)` returns
-`Vector{PolicyViolation}` — currently always empty; the DNF/Flatpak/ASDF scanning
-logic is a declared stub. `PolicyViolation` is a complete struct carrying
-`app_id::String`, `manager::Symbol`, and `reason::String`.
+and `block_telemetry` fields. `audit_system(policy::SoftwarePolicy)` raises
+`AuditNotImplementedError` until the DNF/Flatpak/ASDF scanning logic exists, so an
+unchecked policy cannot be mistaken for a compliant one. `PolicyViolation` is a
+complete struct carrying `app_id::String`, `manager::Symbol`, and `reason::String`.
 
 The test suite loads the full module unconditionally: every runtime dependency
 is declared in `Project.toml`, so `Pkg.test` always has them, and a module that
@@ -138,7 +138,8 @@ The policy enforcement path (when fully implemented) will:
 | `src/SoftwareSovereign.jl`
 | Top-level module (~175 lines): core types (`AppMetadata`, `SoftwarePolicy`,
   `PolicyViolation`) and their exports, the demo catalogue and entry points
-  (`DEMO_CATALOG`, `scan_catalog`, stub `audit_system` and `enforce_policy`),
+  (`DEMO_CATALOG`, `scan_catalog`, `AuditNotImplementedError`, and `audit_system` and
+  `enforce_policy`, which are not implemented yet),
   then the submodule includes and re-exports.
 
 | `src/license_db.jl`

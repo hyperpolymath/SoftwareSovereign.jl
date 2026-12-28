@@ -23,8 +23,8 @@ Stop thinking about individual packages. Start thinking about **Policies**:
 == Usage
 
 NOTE: The package-manager backends are not implemented yet (see ROADMAP v0.2.0).
-`audit_system` always returns no violations, so an empty result does *not* mean your
-machine complies with the policy, and `enforce_policy` does not remove anything.
+`audit_system` raises `AuditNotImplementedError`, and `enforce_policy` does not remove
+anything.
 
 [source,julia]
 ----
@@ -40,8 +40,11 @@ my_policy = SoftwarePolicy(
     true,                                # block_telemetry
 )
 
-# Audit against the policy (stub: always returns an empty list for now)
-violations = audit_system(my_policy)
+# Show the dashboard (demo data; the policy is reported as not checked)
+launch_dashboard(my_policy)
+
+# Not implemented yet: raises AuditNotImplementedError
+# violations = audit_system(my_policy)
 
 # Enforce the rules (stub: prints a message, changes nothing)
 enforce_policy(my_policy)
