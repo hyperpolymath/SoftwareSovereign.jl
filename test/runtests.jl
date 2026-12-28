@@ -25,6 +25,7 @@ module APICheck
         enforce_policy,
         scan_catalog,
         AuditNotImplementedError,
+        EnforcementNotImplementedError,
         LicenseCategory,
         LICENSE_GROUPS,
         init_cache,
@@ -41,7 +42,7 @@ end
 
     @testset "Public API" begin
         # Every public name must be exported ...
-        @test length(APICheck.API) == 16
+        @test length(APICheck.API) == 17
 
         # ... and be defined in the package itself.
         @test APICheck.SoftwarePolicy === SoftwareSovereign.SoftwarePolicy
@@ -230,7 +231,7 @@ end
             @test isempty(SoftwareSovereign.check_redundancy(apps))
         end
 
-        @testset "enforce_policy runs without error" begin
+        @testset "enforce_policy raises until enforcement exists" begin
             policy = SoftwareSovereign.SoftwarePolicy(
                 "Enforce Test",
                 ["MIT"],
@@ -239,8 +240,10 @@ end
                 false,
                 false
             )
-            # Should not throw
-            @test (SoftwareSovereign.enforce_policy(policy); true)
+            # Returning normally would read as "the policy was applied".
+            @test_throws SoftwareSovereign.EnforcementNotImplementedError SoftwareSovereign.enforce_policy(policy)
+            message = sprint(showerror, SoftwareSovereign.EnforcementNotImplementedError())
+            @test occursin("nothing was changed", message)
         end
 
         @testset "LicenseCategory and LICENSE_GROUPS exported" begin

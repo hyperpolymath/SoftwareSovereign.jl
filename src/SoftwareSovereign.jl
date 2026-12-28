@@ -10,7 +10,8 @@ controls. Includes license classification, redundancy checking, and a TUI dashbo
 
 # Key Features
 - Policy types for a system audit across DNF, Flatpak, and ASDF package managers
-  (the audit itself is not implemented yet: `audit_system` raises an error)
+  (neither the audit nor enforcement is implemented yet: `audit_system` and
+  `enforce_policy` raise an error)
 - License category database with sovereignty-aware groupings
 - Application redundancy detection and reporting
 - Interactive terminal dashboard via `launch_dashboard`
@@ -146,20 +147,35 @@ function audit_system(::SoftwarePolicy)
 end
 
 """
+    EnforcementNotImplementedError()
+
+Raised by [`enforce_policy`](@ref), because no package-manager commands are wired up
+yet. Returning normally would suggest that the policy had been applied.
+"""
+struct EnforcementNotImplementedError <: Exception end
+
+function Base.showerror(io::IO, ::EnforcementNotImplementedError)
+    print(io, "EnforcementNotImplementedError: enforce_policy is not implemented yet, so ",
+        "nothing was changed on this system (see ROADMAP v0.2.0)")
+end
+
+"""
     enforce_policy(policy::SoftwarePolicy)
 
 Applies `policy` to the system, removing, replacing or exempting the packages
 that violate it.
 
-**Stub:** reports that enforcement ran; the package-manager commands are not
-wired up yet (see ROADMAP v0.2.0).
+**Not implemented yet:** always raises [`EnforcementNotImplementedError`](@ref) and
+changes nothing.
 """
-function enforce_policy(p::SoftwarePolicy)
-    println("Enforcing rules... 🛡️")
+function enforce_policy(::SoftwarePolicy)
+    # TODO(v0.2.0): needs audit_system and the package-manager commands.
+    throw(EnforcementNotImplementedError())
 end
 
 export SoftwarePolicy, PolicyViolation, AppMetadata
-export audit_system, enforce_policy, scan_catalog, AuditNotImplementedError
+export audit_system, enforce_policy, scan_catalog
+export AuditNotImplementedError, EnforcementNotImplementedError
 
 # ---------------------------------------------------------------------------
 # Submodules

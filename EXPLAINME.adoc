@@ -138,8 +138,8 @@ The policy enforcement path (when fully implemented) will:
 | `src/SoftwareSovereign.jl`
 | Top-level module (~175 lines): core types (`AppMetadata`, `SoftwarePolicy`,
   `PolicyViolation`) and their exports, the demo catalogue and entry points
-  (`DEMO_CATALOG`, `scan_catalog`, `AuditNotImplementedError`, and `audit_system` and
-  `enforce_policy`, which are not implemented yet),
+  (`DEMO_CATALOG`, `scan_catalog`, and `audit_system` and `enforce_policy`, which raise
+  `AuditNotImplementedError` and `EnforcementNotImplementedError` for now),
   then the submodule includes and re-exports.
 
 | `src/license_db.jl`

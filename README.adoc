@@ -23,8 +23,8 @@ Stop thinking about individual packages. Start thinking about **Policies**:
 == Usage
 
 NOTE: The package-manager backends are not implemented yet (see ROADMAP v0.2.0).
-`audit_system` raises `AuditNotImplementedError`, and `enforce_policy` does not remove
-anything.
+`audit_system` raises `AuditNotImplementedError`, and `enforce_policy` raises
+`EnforcementNotImplementedError` without changing anything.
 
 [source,julia]
 ----
@@ -43,9 +43,7 @@ my_policy = SoftwarePolicy(
 # Show the dashboard (demo data; the policy is reported as not checked)
 launch_dashboard(my_policy)
 
-# Not implemented yet: raises AuditNotImplementedError
+# Not implemented yet: both raise an error
 # violations = audit_system(my_policy)
-
-# Enforce the rules (stub: prints a message, changes nothing)
-enforce_policy(my_policy)
+# enforce_policy(my_policy)
 ----
