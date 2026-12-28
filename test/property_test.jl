@@ -4,7 +4,9 @@
 
 using Test
 
-include(joinpath(@__DIR__, "..", "src", "license_db.jl"))
+# Load it once only: re-including it replaces the module, and Julia 1.12+ then treats
+# the names exported by both copies as ambiguous (UndefVarError).
+isdefined(@__MODULE__, :LicenseDB) || include(joinpath(@__DIR__, "..", "src", "license_db.jl"))
 using .LicenseDB
 
 @testset "Property-Based Tests" begin

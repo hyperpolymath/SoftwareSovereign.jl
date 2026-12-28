@@ -5,7 +5,9 @@
 using Test
 
 # Test the standalone LicenseDB submodule (no LMDB dependency)
-include(joinpath(@__DIR__, "..", "src", "license_db.jl"))
+# Load it once only: re-including it replaces the module, and Julia 1.12+ then treats
+# the names exported by both copies as ambiguous (UndefVarError).
+isdefined(@__MODULE__, :LicenseDB) || include(joinpath(@__DIR__, "..", "src", "license_db.jl"))
 using .LicenseDB
 
 @testset "E2E Pipeline Tests" begin
