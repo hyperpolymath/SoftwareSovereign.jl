@@ -24,6 +24,8 @@ module APICheck
         audit_system,
         enforce_policy,
         scan_catalog,
+        AuditNotImplementedError,
+        EnforcementNotImplementedError,
         LicenseCategory,
         LICENSE_GROUPS,
         init_cache,
@@ -40,7 +42,7 @@ end
 
     @testset "Public API" begin
         # Every public name must be exported ...
-        @test length(APICheck.API) == 15
+        @test length(APICheck.API) == 17
 
         # ... and be defined in the package itself.
         @test APICheck.SoftwarePolicy === SoftwareSovereign.SoftwarePolicy
@@ -182,7 +184,7 @@ end
             @test v.reason == "License not allowed"
         end
 
-        @testset "audit_system returns violations vector" begin
+        @testset "audit_system raises until the audit exists" begin
             policy = SoftwareSovereign.SoftwarePolicy(
                 "Audit Test",
                 ["MIT"],
@@ -191,10 +193,10 @@ end
                 true,
                 true
             )
-            violations = SoftwareSovereign.audit_system(policy)
-            @test violations isa Vector{SoftwareSovereign.PolicyViolation}
-            # Current implementation returns empty vector (stub)
-            @test isempty(violations)
+            # An empty result would read as "compliant", so nothing is returned at all.
+            @test_throws SoftwareSovereign.AuditNotImplementedError SoftwareSovereign.audit_system(policy)
+            message = sprint(showerror, SoftwareSovereign.AuditNotImplementedError())
+            @test occursin("not implemented", message)
         end
 
         @testset "scan_catalog returns AppMetadata entries" begin
@@ -229,7 +231,7 @@ end
             @test isempty(SoftwareSovereign.check_redundancy(apps))
         end
 
-        @testset "enforce_policy runs without error" begin
+        @testset "enforce_policy raises until enforcement exists" begin
             policy = SoftwareSovereign.SoftwarePolicy(
                 "Enforce Test",
                 ["MIT"],
@@ -238,8 +240,10 @@ end
                 false,
                 false
             )
-            # Should not throw
-            @test (SoftwareSovereign.enforce_policy(policy); true)
+            # Returning normally would read as "the policy was applied".
+            @test_throws SoftwareSovereign.EnforcementNotImplementedError SoftwareSovereign.enforce_policy(policy)
+            message = sprint(showerror, SoftwareSovereign.EnforcementNotImplementedError())
+            @test occursin("nothing was changed", message)
         end
 
         @testset "LicenseCategory and LICENSE_GROUPS exported" begin
@@ -285,6 +289,17 @@ end
                 false
             )
             @test (SoftwareSovereign.launch_dashboard(policy); true)
+
+            # The dashboard must never claim compliance without an audit.
+            output = mktemp() do _, io
+                redirect_stdout(() -> SoftwareSovereign.launch_dashboard(policy), io)
+                seekstart(io)
+                read(io, String)
+            end
+            @test occursin("POLICY NOT CHECKED", output)
+            @test !occursin("COMPLIANT", output)
+            @test occursin("REDUNDANCY ALERT", output) # the rest still renders
+
             @test (SoftwareSovereign.show_license_picker(); true)
         end
     end

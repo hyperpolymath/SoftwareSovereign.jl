@@ -4,7 +4,7 @@ module SovereignTUI
 
 # Core names come from the parent module, which defines them before this file is
 # included; explicit imports keep the dependency visible and load-order safe.
-using ..SoftwareSovereign: SoftwarePolicy, audit_system, scan_catalog
+using ..SoftwareSovereign: SoftwarePolicy, audit_system, scan_catalog, AuditNotImplementedError
 import ..LicenseDB: LICENSE_GROUPS
 import ..Redundancy: check_redundancy
 
@@ -24,8 +24,15 @@ function launch_dashboard(p::SoftwarePolicy)
     println("------------------------------------------------------------")
 
     # 1. Audit for Policy Violations
-    violations = audit_system(p)
-    if isempty(violations)
+    violations = try
+        audit_system(p)
+    catch err
+        err isa AuditNotImplementedError || rethrow()
+        nothing
+    end
+    if violations === nothing
+        println(" ⚠️ POLICY NOT CHECKED: the audit is not implemented yet")
+    elseif isempty(violations)
         println(" ✅ POLICY COMPLIANT")
     else
         println(" ❌ VIOLATIONS: $(length(violations))")
