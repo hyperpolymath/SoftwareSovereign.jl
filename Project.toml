@@ -1,7 +1,8 @@
 name = "SoftwareSovereign"
-uuid = "cc72cefe-1ea1-4255-93cd-1af1078aa475"
+# UUIDv8 (ADR-008 profile C): domain julia-package-identity, name github.com/hyperpolymath/SoftwareSovereign.jl
+uuid = "578fbd4b-7ab3-84e1-a3f5-615f80086c50"
 authors = ["Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>"]
-version = "0.1.0"
+version = "0.1.1"
 license = "MPL-2.0"
 
 [deps]
